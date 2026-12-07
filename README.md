@@ -1,6 +1,6 @@
 # LLM Prompt-Injection Firewall (`pifw`)
 
-![ci](https://github.com/Saivignesh-1177/llm-injection-firewall/actions/workflows/ci.yml/badge.svg)
+![ci](https://github.com/Saivignesh-1177/llm-injection-firewall/actions/workflows/ci.yml/badge.svg) [![license](https://img.shields.io/github/license/Saivignesh-1177/llm-injection-firewall)](LICENSE)
 
 A dependency-free Python guard layer for LLM apps. It scans **user prompts** and **retrieved content**
 (RAG documents, emails, web pages) for prompt-injection indicators *before* they reach the model, and it

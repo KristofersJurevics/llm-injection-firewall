@@ -1,0 +1,27 @@
+name: Feature request
+description: A new rule, a new integration, or a change in behaviour.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What can't you do today, or what attack slips through? Include an example input if you have one.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: The rule, flag or API you have in mind.
+    validations:
+      required: true
+  - type: textarea
+    id: near-miss
+    attributes:
+      label: Benign text that must keep passing
+      description: For new rules, a few legitimate inputs that look similar. These become eval rows.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered

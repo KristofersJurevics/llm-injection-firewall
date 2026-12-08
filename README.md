@@ -90,6 +90,14 @@ if vault.leaked(session_id, model_reply): alert_soc()
 
 Exit codes: `0` for allow and review, `2` for block.
 
+Use evaluation thresholds as a CLI gate:
+
+```bash
+python -m pifw --eval data/eval.jsonl --min-precision 0.9 --min-recall 0.9
+```
+
+The JSON metrics are still printed. If an exact (unrounded) metric is below its threshold, the CLI explains the failure on stderr and exits `1`; meeting the thresholds exits `0`. Each threshold is optional, must be finite and between `0` and `1`, and requires `--eval`. Without thresholds, evaluation keeps its informational exit `0`.
+
 ## Results
 
 Measured on 2026-12-07, Python 3.13.2, Windows 11 laptop. CI runs the same tests and eval on Python 3.10

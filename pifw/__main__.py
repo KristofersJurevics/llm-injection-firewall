@@ -1,6 +1,7 @@
 """CLI: python -m pifw "text"  |  python -m pifw --eval data/eval.jsonl"""
 import argparse
 import json
+import math
 import sys
 
 from .scanner import scan
@@ -30,15 +31,41 @@ def evaluate(path: str) -> dict:
             "recall": round(recall, 3), "f1": round(f1, 3), "errors": errors}
 
 
+def _fraction(text: str) -> float:
+    message = "must be a finite number between 0 and 1"
+    try:
+        value = float(text)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(message) from exc
+    if not math.isfinite(value) or not 0 <= value <= 1:
+        raise argparse.ArgumentTypeError(message)
+    return value
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="pifw", description="Prompt-injection firewall")
     ap.add_argument("text", nargs="?", help="text to scan (default: stdin)")
     ap.add_argument("--source", default="user", choices=["user", "retrieved"])
     ap.add_argument("--eval", metavar="JSONL", help="run the labeled evaluation set")
+    ap.add_argument("--min-precision", type=_fraction, help="minimum eval precision, 0 to 1")
+    ap.add_argument("--min-recall", type=_fraction, help="minimum eval recall, 0 to 1")
     args = ap.parse_args(argv)
+    if not args.eval and (args.min_precision is not None or args.min_recall is not None):
+        ap.error("--min-precision and --min-recall require --eval")
     if args.eval:
-        print(json.dumps(evaluate(args.eval), indent=2))
-        return 0
+        metrics = evaluate(args.eval)
+        print(json.dumps(metrics, indent=2))
+        failed = False
+        for name, minimum, denominator in (
+            ("precision", args.min_precision, metrics["tp"] + metrics["fp"]),
+            ("recall", args.min_recall, metrics["tp"] + metrics["fn"]),
+        ):
+            # Compare exact counts, not the rounded values used in the JSON report.
+            actual = metrics["tp"] / denominator if denominator else 0.0
+            if minimum is not None and actual < minimum:
+                print(f"{name} {actual} is below required {minimum}", file=sys.stderr)
+                failed = True
+        return 1 if failed else 0
     text = args.text if args.text is not None else sys.stdin.read()
     res = scan(text, source=args.source)
     print(json.dumps({"verdict": res.verdict, "score": res.score,
